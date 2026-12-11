@@ -2,9 +2,14 @@ import {createUser, deleteUser, grantRoles, revokeRoles} from '@jahia/cypress';
 import {healthCheck} from '../../support/gql';
 import {healthCheckAPI} from '../../support/utils';
 
+// The markup of renderingChain.jsp and renderingChain.included.jsp, as markupOf keeps it
+const expectedMessage = 'Rendering Chain works properly: <div><span>Rendering Chain Test initialized</span></div><legend>Included properly</legend><div><span>Rendering Chain Test initialized</span></div>';
+
+// Drops the HTML comments that the render chain adds, and the whitespace between tags
+const markupOf = (message: string): string => message.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+
 describe('RenderingChain probe', () => {
     const caller = {user: 'samRenderingChainUser', pass: 'samRenderingChain286'};
-    const countToolsAccessDenials = () => cy.executeGroovy('groovy/countToolsAccessDenials.groovy');
 
     before(() => {
         createUser(caller.user, caller.pass);
@@ -17,24 +22,24 @@ describe('RenderingChain probe', () => {
         deleteUser(caller.user);
     });
 
-    // "Support Tools" is the title of /modules/tools/index.jsp, which root is allowed to see
-    it('renders no page of the tools module', () => {
-        healthCheck({severity: 'CRITICAL', includes: ['RenderingChain']}).should(r => {
-            const message = r.probes[0].status.message;
-            expect(message).to.contain('Rendering Chain Test initialized');
-            expect(message).to.contain('Included properly');
-            expect(message).not.to.contain('Support Tools');
+    it('renders its own views and no page of the tools module', () => {
+        healthCheck({severity: 'CRITICAL', includes: ['RenderingChain']}).then(r => {
+            expect(markupOf(r.probes[0].status.message)).to.eq(expectedMessage);
         });
     });
 
     it('logs no tools access denial when a user without tools access calls the healthcheck', () => {
-        countToolsAccessDenials().then(deniedBefore => {
+        cy.executeGroovy('groovy/markJahiaLog.groovy').then(marker => {
             healthCheckAPI({includes: 'RenderingChain'}, caller).then(response => {
                 expect(response.status).to.eq(200);
                 expect(response.body.probes[0].status.health).to.eq('GREEN');
             });
-            countToolsAccessDenials().then(deniedAfter => {
-                expect(deniedAfter).to.eq(deniedBefore);
+            healthCheck({severity: 'CRITICAL', includes: ['RenderingChain'], auth: {username: caller.user, password: caller.pass}}).then(r => {
+                expect(r.probes[0].status.health).to.eq('GREEN');
+            });
+            cy.apolloClient();
+            cy.executeGroovy('groovy/countToolsAccessDenials.groovy', {MARKER: marker}).then(denials => {
+                expect(denials).to.eq('0');
             });
         });
     });
