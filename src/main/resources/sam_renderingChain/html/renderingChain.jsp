@@ -26,5 +26,3 @@
 </div>
 
 <template:include templateType="html" view="included" />
-
-<jsp:include page="/modules/tools/index.jsp"/>
