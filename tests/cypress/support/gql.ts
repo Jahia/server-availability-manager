@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Chainable = Cypress.Chainable
 
-interface AuthMethod {
+export interface AuthMethod {
     token?: string
     username?: string
     password?: string

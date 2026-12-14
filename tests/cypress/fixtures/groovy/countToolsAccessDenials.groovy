@@ -5,6 +5,8 @@ def rolled = dir.listFiles().findAll { it.name ==~ /jahia_\d{4}-\d{2}-\d{2}\.log
 def lines = (rolled.takeRight(1) + new File(dir, 'jahia.log')).collectMany { it.readLines() }
 def start = lines.findLastIndexOf { it.contains('MARKER') }
 if (start < 0) {
-    throw new IllegalStateException('jahia.log holds no line MARKER')
+    // A result, and not an exception, so the assertion of the spec shows the cause
+    setResult('jahia.log holds no line MARKER')
+    return
 }
 setResult(String.valueOf(lines.drop(start + 1).count { it.contains('Denying unauthorized access to tools resource') }))
