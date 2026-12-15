@@ -22,6 +22,10 @@
       "file": "store/installation.md"
     },
     {
+      "title": "Details",
+      "file": "store/details.md"
+    },
+    {
       "title": "License",
       "file": "store/license.md"
     }

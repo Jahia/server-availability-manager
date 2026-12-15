@@ -12,5 +12,7 @@ It provides:
 
 It replaces the Healthcheck module. A project that uses Healthcheck migrates to this module.
 
+It requires Jahia 8.2.0.0 or later and the module `graphql-dxm-provider`.
+
 The [monitoring page of the Jahia Academy](https://academy.jahia.com/documentation/jahia-cms/jahia-8.2/system-administrator/monitoring-your-jahia-servers)
 documents the probes and their configuration.
