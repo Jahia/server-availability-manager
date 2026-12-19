@@ -22,7 +22,7 @@
 <c:set var="text" value="${currentNode.properties['text'].string}"/>
 <c:set var="title" value="${currentNode.properties['jcr:title'].string}"/>
 <div>
-	<span>${text}</span>
+	<span><c:out value="${text}"/></span>
 </div>
 
 <template:include templateType="html" view="included" />
